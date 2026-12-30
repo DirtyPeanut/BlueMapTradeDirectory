@@ -1,0 +1,45 @@
+plugins { id 'java' }
+
+version = project.mod_version
+if (!(project.mod_version ==~ /[0-9]+(?:\.[0-9]+){3}/)) {
+    throw new GradleException('mod_version must use milestone.major.minor.fix')
+}
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(project.java_version.toInteger())
+    withSourcesJar()
+}
+repositories {
+    mavenCentral()
+    maven {
+        url = 'https://raw.githubusercontent.com/Shopkeepers/Repository/main/releases/'
+        content { includeGroup 'com.nisovin.shopkeepers' }
+    }
+    maven { url = 'https://repo.bluecolored.de/releases'; content { includeGroup 'de.bluecolored' } }
+    maven { url = 'https://repo.papermc.io/repository/maven-public/' }
+}
+configurations.testImplementation.extendsFrom(configurations.compileOnly)
+dependencies {
+    compileOnly "io.papermc.paper:paper-api:${paper_version}"
+    compileOnly "de.bluecolored:bluemap-api:${blue_map_api_version}"
+    // Currency metadata requires the full plugin at compile time.
+    def localShop = file("libs/Shopkeepers-${shopkeepers_version}.jar")
+    if (localShop.exists()) compileOnly files(localShop)
+    else compileOnly("com.nisovin.shopkeepers:Shopkeepers:${shopkeepers_version}") { transitive = false }
+    testImplementation platform("org.junit:junit-bom:5.11.4")
+    testImplementation "org.junit.jupiter:junit-jupiter"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+    testImplementation "org.apache.logging.log4j:log4j-core:2.26.0"
+    testRuntimeOnly "org.apache.logging.log4j:log4j-slf4j2-impl:2.26.0"
+}
+test { useJUnitPlatform() }
+jar { from('LICENSE') }
+tasks.named('sourcesJar') { from('LICENSE') }
+processResources {
+    def props = [version: project.version, api: project.minecraft_version]
+    inputs.properties(props)
+    filesMatching('plugin.yml') { expand(props) }
+}
+tasks.withType(AbstractArchiveTask).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}

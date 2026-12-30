@@ -1,0 +1,57 @@
+# Share published pins with JourneyMap clients. Disable sync before removing the plugin.
+journey-map:
+  enabled: false
+  # Apply once per player and waypoint. Never change the Global group.
+  visible-by-default: false
+
+# BlueMap root URL, including its path prefix. Leave blank to show relative links.
+web:
+  public-url: ''
+  directory: tradedirectory
+  site-name: ''
+  page-title: ''
+  # Hide the map button without removing the page or command.
+  show-button: true
+  button-label: ''
+  logo-url: ''
+  guide-url: ''
+  guide-label: ''
+  accent-color: '#6cc349'
+  link-color: '#a0e080'
+
+# Trade directory
+# Horizontal blocks for Homes, trade grouping and commission eligibility.
+grouping-radius: 64
+# List Bukkit world names. Use map-ids below when a BlueMap ID differs.
+worlds: [world, world_nether, world_the_end]
+refresh-seconds: 15
+# Require a registered [Home] in range before publishing these merchants.
+require-home:
+  player-shops: false
+  villagers: true
+browser-refresh-seconds: 15
+home-permission-default: op
+home-tag: '[Home]'
+
+# Optional server-funded villager commissions. No extra charge to the buyer.
+commissions:
+  enabled: false
+  # Calculate totals without awarding emeralds when enabled.
+  shadow: false
+  permission-default: op
+  # Whole percent of emeralds spent. Daily limits reset at midnight UTC.
+  rate: 5
+  # Whole emeralds per owner across all Homes. Zero disables a limit.
+  daily-limit: 64
+  daily-customer-limit: 16
+
+# Optional overrides keyed by Bukkit world name.
+map-ids: {}
+map-labels: {}
+layer-order: {}
+
+# Stable Home tokens and JourneyMap identities. Requires restart.
+storage-namespace: tradedirectory
+
+# Stable BlueMap layer IDs, independent of the web directory. Requires restart.
+marker-namespace: tradedirectory
