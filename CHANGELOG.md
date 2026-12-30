@@ -31,7 +31,7 @@ Home owners can earn a percentage of the emeralds other players spend at nearby 
 
 Home owners can use `/bmtrades history` to see who traded, how much they spent and what each sale earned. Repeated purchases share a row. The command shows five rows at a time and keeps the latest 100.
 
-Use `/bmtrades balance` to check earnings and `/bmtrades collect` to withdraw emeralds. Server owners can [configure commissions](README.md#villager-commissions) and test the rate and daily limits in shadow mode before enabling payouts.
+Use `/bmtrades balance` to check earnings and `/bmtrades collect` to withdraw emeralds. Server owners can [configure commissions](docs/configuration.md#villager-commissions) and test the rate and daily limits in shadow mode before enabling payouts.
 
 ### Installation and integrations
 
@@ -41,6 +41,6 @@ BlueMap TradeDirectory requires Paper and BlueMap. This beta was tested on Paper
 - JourneyMap can display Home waypoints. Sharing is off by default.
 - BlueMap TradeDirectory handles Home signs independently of BlueMap Sign Markers Extended.
 
-Run `/bmtrades status` to check integrations and `/bmtrades reload` to apply configuration changes. For a [web-only update](README.md#publish-a-web-only-update), stage the JAR and run `/bmtrades web` without restarting Paper.
+Run `/bmtrades status` to check integrations and `/bmtrades reload` to apply configuration changes.
 
-See the [setup guide](README.md#install) for permissions and publication settings.
+See [server settings](docs/configuration.md) for permissions and map visibility.
