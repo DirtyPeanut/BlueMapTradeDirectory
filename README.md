@@ -15,6 +15,8 @@ BlueMap Trade Directory adds merchant markers to BlueMap and a separate web dire
 - **Market grouping.** Nearby merchants are automatically grouped by location. Players can name markets using `[Home]` signs.
 - **Villager trade commissions.** Home owners can earn emeralds from nearby villager trades, review transaction history and collect earnings.
 - **Server customization.** Configure directory branding, merchant visibility, Home registration permissions, and villager trade commissions.
+- **Shopkeepers integration.** Add player shops to BlueMap and the directory using the currencies configured in Shopkeepers.
+- **JourneyMap integration.** Share `[Home]` locations as optional waypoints on the in-game map.
 
 ## BlueMap markers
 
