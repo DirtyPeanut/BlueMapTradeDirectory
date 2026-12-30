@@ -8,11 +8,13 @@ BlueMap Trade Directory adds merchant markers to BlueMap and a separate web dire
 
 ## Features
 
-- Search the web directory by item, enchantment or villager profession.
-- Compare prices and check stock across merchants.
-- Open a merchant’s trades from a BlueMap marker or locate the merchant from the directory.
-- Group nearby merchants under a named `[Home]` sign.
-- Home owners can earn [optional commissions](docs/player-guide.md#how-do-i-collect-commissions) on villager trades in their area.
+- **Trade directory.** Search villager trades and player shops by item, enchantment or profession. Find merchants buying or selling specific items. See available trades, sold-out items and closed shops.
+- **BlueMap markers.** Open a merchant's trades from the map or locate a merchant from the directory.
+- **Enchanted books list.** Compare enchantment levels and prices across villagers and player shops.
+- **In-game search.** Get a link to directory search results using `/bmtrades`.
+- **Market grouping.** Nearby merchants are automatically grouped by location. Players can name markets using `[Home]` signs.
+- **Villager trade commissions.** Home owners can earn emeralds from nearby villager trades, review transaction history and collect earnings.
+- **Server customization.** Configure directory branding, merchant visibility, Home registration permissions, and villager trade commissions.
 
 ## BlueMap markers
 
