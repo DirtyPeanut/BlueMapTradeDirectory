@@ -2,7 +2,9 @@
 
 [Installation](../README.md#install) | [Server settings](configuration.md) | [What's new](../CHANGELOG.md)
 
-Open **Trade directory** on BlueMap and type `mending`. You can also type `/bmtrades mending` in Minecraft. If your server has set up a clickable link, follow it in chat.
+On BlueMap, click **Trade directory**. In the web directory, type `mending` in the search box.
+
+In Minecraft, `/bmtrades mending` gives you the address of the same search results. If your server has enabled clickable links, follow the link in chat.
 
 Click **Enchanted Books** to compare prices. Look at the level first. Efficiency 4 and Efficiency 5 appear together, with the higher level first.
 
@@ -16,7 +18,7 @@ Switch to **Villagers**. Your search stays in the box. Click a location to expan
 
 ![A search for Mending with East Harbor expanded to show two librarians at different coordinates](images/villagers.png)
 
-Already looking at a villager pin on BlueMap? Click **View trades** to see just that merchant. Click **Show all merchants** to go back to the list.
+Already looking at a villager pin on BlueMap? Click **View trades** to open that merchant’s offers in the web directory. Click **Show all merchants** to go back to the list.
 
 ## Who buys what I have?
 

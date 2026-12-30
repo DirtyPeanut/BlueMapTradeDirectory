@@ -1,14 +1,14 @@
-# What's new in BlueMap TradeDirectory
+# What's new in BlueMap Trade Directory
 
 Versions use four numbers for milestone, major feature, minor feature and bug fix, in that order.
 
-## 0.9.0.0 beta
+## 0.9.0.0
 
-BlueMap TradeDirectory adds a searchable directory of villager trades and player shops to BlueMap. Players can compare prices and click the coordinates of a trade to see its location on the map.
+BlueMap Trade Directory adds merchant markers to BlueMap and a separate web directory for villager trades and player shops.
 
 ### Finding trades
 
-- Search by item or enchantment in BlueMap or use `/bmtrades` in Minecraft. Try `/bmtrades mending` and follow the link in chat. Set `web.public-url` to the BlueMap root to make links clickable. Switching between shops and villagers keeps your search.
+- Search the web directory by item, enchantment or villager profession. In Minecraft, `/bmtrades mending` gives you the address of the Mending search results. Set `web.public-url` to the BlueMap root to make links clickable. Switching between shops and villagers keeps your search.
 - Filter player shops by trade type to see who buys or sells an item.
 - Compare enchanted books by enchantment, level and price. The comparison excludes closed shops and sold-out trades.
 - Item icons on both sides of a trade show potion colors and enchantment glint, including glint overrides on custom items.
@@ -35,11 +35,11 @@ Use `/bmtrades balance` to check earnings and `/bmtrades collect` to withdraw em
 
 ### Installation and integrations
 
-BlueMap TradeDirectory requires Paper and BlueMap. This beta was tested on Paper 26.3 build 278 and Paper 26.4.1 beta build 93 with Java 25 and BlueMap 5.31. Install the JAR in `plugins/` and restart Paper.
+BlueMap Trade Directory requires Paper and BlueMap. This release was tested on Paper 26.3 build 278 and Paper 26.4.1 beta build 93 with Java 25 and BlueMap 5.31. Install the JAR in `plugins/` and restart Paper.
 
 - Shopkeepers adds player shops and supplies the configured currencies.
 - JourneyMap can display Home waypoints. Sharing is off by default.
-- BlueMap TradeDirectory handles Home signs independently of BlueMap Sign Markers Extended.
+- BlueMap Trade Directory handles Home signs independently of BlueMap Sign Markers Extended.
 
 Run `/bmtrades status` to check integrations and `/bmtrades reload` to apply configuration changes.
 
