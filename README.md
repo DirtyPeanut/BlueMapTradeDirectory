@@ -1,10 +1,10 @@
-<img align="right" width="116" height="116" src="docs/images/logo.png" alt="BlueMap TradeDirectory">
+<img align="right" width="116" height="116" src="docs/images/logo.png" alt="BlueMap Trade Directory">
 
-# BlueMap TradeDirectory
+# BlueMap Trade Directory
 
 Find out who sells a Mending book, what they charge and where to find them on BlueMap.
 
-BlueMap TradeDirectory lists villager trades and player shops on Paper servers. Click a merchant's pin on BlueMap and choose **View trades**. You can also start with an item and click the coordinates of the trade you want.
+BlueMap Trade Directory lists villager trades and player shops on Paper servers. Click a merchant's pin on BlueMap and choose **View trades**. You can also start with an item and click the coordinates of the trade you want.
 
 **[Player guide](docs/player-guide.md)** · [Server settings](docs/configuration.md) · [What's new](CHANGELOG.md)
 
@@ -17,6 +17,10 @@ BlueMap TradeDirectory lists villager trades and player shops on Paper servers. 
 Server owners can also share Home waypoints with JourneyMap and pay [villager commissions](docs/player-guide.md#how-do-i-collect-commissions) to the player who registered a Home. Both features are off by default.
 
 ## On BlueMap
+
+Click a shop marker to see how many trades it offers. Choose **View trades** to open that shop in the directory.
+
+![Shop markers and a Home on BlueMap with the XP Froggie trade menu open](docs/images/markers.jpg)
 
 Alex sells 32 rockets for 3 emeralds at West Market. The red minus next to the saddle means it's sold out.
 
@@ -58,8 +62,10 @@ Run `node tests/test.cjs` with Playwright and Chrome available for local browser
 
 ## Credits and license
 
-BlueMap TradeDirectory shares code for item icons and JourneyMap waypoints with [BlueMap Sign Markers Extended](https://github.com/DirtyPeanut/BlueMapSignMarkersExtended). Either plugin works on its own.
+BlueMap Trade Directory shares code for item icons and JourneyMap waypoints with [BlueMap Sign Markers Extended](https://github.com/DirtyPeanut/BlueMapSignMarkersExtended). Either plugin works on its own.
 
 Released under the [MIT license](LICENSE).
 
-BlueMap TradeDirectory was developed with AI assistance. The plugin icon pairs the BlueMap logo with a pixel art emerald. Screenshots show the plugin's directory with sample trades.
+## AI disclosure
+
+BlueMap Trade Directory was developed with AI assistance. The plugin icon pairs the BlueMap logo with a pixel art emerald. The map screenshot shows a live shop on BlueMap. The directory screenshots use sample trades.
