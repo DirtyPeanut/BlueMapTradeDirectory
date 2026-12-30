@@ -2,19 +2,18 @@
 
 # BlueMap Trade Directory
 
-Find out who sells a Mending book, what they charge and where to find them on BlueMap.
-
-BlueMap Trade Directory lists villager trades and player shops on Paper servers. Click a merchant's pin on BlueMap and choose **View trades**. You can also start with an item and click the coordinates of the trade you want.
+BlueMap Trade Directory lists villager trades and player shops on a Paper server’s BlueMap website. Each listing shows what the merchant accepts, what the player receives and where the merchant is located.
 
 **[Player guide](docs/player-guide.md)** · [Server settings](docs/configuration.md) · [What's new](CHANGELOG.md)
 
-## What can I find on the map?
+## Features
 
-- **Player shops.** With Shopkeepers, search for an item and filter by shop type. See what you pay, what you get and whether the shop has any left.
-- **Villagers.** Find a trade by item, profession or enchantment. A `[Home]` sign gives nearby merchants a name on the map, like West Market.
-- **Enchanted books.** Compare the same enchantment across shops and villagers. Click the coordinates to find the seller.
-
-Server owners can also share Home waypoints with JourneyMap and pay [villager commissions](docs/player-guide.md#how-do-i-collect-commissions) to the player who registered a Home. Both features are off by default.
+- Search by item, enchantment or villager profession on BlueMap or with `/bmtrades` in Minecraft.
+- The enchanted books table lists sellers, enchantment levels and prices.
+- Each trade shows the items and quantities on both sides. A red minus means sold out. A question mark means stock is unknown. **Last Seen** shows when the directory last checked the merchant.
+- Clicking a merchant’s coordinates opens the location on BlueMap. The marker shows the trade count and a **View trades** link.
+- A `[Home]` sign groups nearby merchants under a location name.
+- Server owners can enable [commissions on villager trades](docs/player-guide.md#how-do-i-collect-commissions). The Home owner receives a share of the emeralds spent by other players. The buyer pays the usual price. Commissions are off by default.
 
 ## On BlueMap
 
@@ -32,7 +31,7 @@ Three librarians sell Mending. The one at West Market wants 12 emeralds and a bo
 
 ## Install
 
-Requires Paper, BlueMap and Java 25. Players can join with vanilla Minecraft. Install Shopkeepers for player shops and JourneyMap for shared Home waypoints. Both are optional.
+Requires Paper, BlueMap and Java 25. Players can join with vanilla Minecraft.
 
 Tested with Java 25 and BlueMap 5.31 on Paper 26.3 build 278 and Paper 26.4.1 beta build 93. Server-side waypoint sync was tested with JourneyMap 6.0.12 for each Minecraft version. Player shops were tested with Shopkeepers 2.29.0.
 
@@ -44,6 +43,12 @@ Tested with Java 25 and BlueMap 5.31 on Paper 26.3 build 278 and Paper 26.4.1 be
 By default, player shops can appear anywhere in an enabled world. Villagers need a Home within 64 horizontal blocks. Anyone with access to BlueMap can see published names, trades and coordinates. [Review the visibility settings](docs/configuration.md#homes-and-publication) before sharing the map.
 
 Run `/bmtrades` in Minecraft to find the directory or `/bmtrades mending` to search. Set [`web.public-url`](docs/configuration.md#website-settings) to make the link clickable.
+
+## Optional integrations
+
+**Shopkeepers** adds player shops to BlueMap and the directory. Players can filter shops by type. The directory uses the currencies configured in Shopkeepers and shows stock status when available.
+
+**JourneyMap** shares `[Home]` locations as in-game waypoints. Install JourneyMap for Paper and [enable waypoint sharing](docs/configuration.md#journeymap). Players with the JourneyMap client mod can choose which Homes to show under **Global** in the waypoint manager. Sharing is off by default.
 
 ## Guides
 
