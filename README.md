@@ -2,73 +2,78 @@
 
 # BlueMap Trade Directory
 
-BlueMap Trade Directory adds merchant markers to BlueMap and a separate web directory for villager trades and player shops.
+BlueMap Trade Directory adds merchant markers to BlueMap and a separate searchable web directory for villager trades and player shops. Open a marker to see a merchant’s offers, or click coordinates in the directory to locate the merchant on the map.
 
-**[Player guide](docs/player-guide.md)** · [Server settings](docs/configuration.md) · [What's new](CHANGELOG.md)
-
-## Features
-
-- **Trade directory.** Search villager trades and player shops by item, enchantment or profession. Find merchants buying or selling specific items. See available trades, sold-out items and closed shops.
-- **BlueMap markers.** Open a merchant's trades from the map or locate a merchant from the directory.
-- **Enchanted books list.** Compare enchantment levels and prices across villagers and player shops.
-- **In-game search.** Get a link to directory search results using `/bmtrades`.
-- **Market grouping.** Nearby merchants are automatically grouped by location. Players can name markets using `[Home]` signs.
-- **Villager trade commissions.** Home owners can earn emeralds from nearby villager trades, review transaction history and collect earnings.
-- **Server customization.** Configure directory branding, merchant visibility, Home registration permissions, and villager trade commissions.
-- **Shopkeepers integration.** Add player shops to BlueMap and the directory using the currencies configured in Shopkeepers.
-- **JourneyMap integration.** Share `[Home]` locations as optional waypoints on the in-game map.
-
-## BlueMap markers
-
-Click a shop marker to see how many trades it offers. Choose **View trades** to open that shop in the directory.
+**[Download](https://github.com/DirtyPeanut/BlueMapTradeDirectory/releases/latest)** · [Installation](#install) · [Player guide](docs/player-guide.md) · [Server settings](docs/configuration.md) · [Changelog](CHANGELOG.md)
 
 ![Shop markers and a Home on BlueMap with the XP Froggie trade menu open](docs/images/markers.jpg)
 
-## Web directory
+## Features
 
-Alex sells 32 rockets for 3 emeralds at West Market. The red minus next to the saddle means it's sold out.
+| Feature | How it works |
+| --- | --- |
+| Trade directory | Search by item, enchantment or villager profession. See who buys or sells an item and check availability. |
+| BlueMap markers | Each merchant pin links to that merchant’s trades. |
+| Enchanted books | Compare levels and prices across merchants. |
+| In-game search | Get a directory link with `/bmtrades` or a search result with `/bmtrades mending`. |
+| Market grouping | Nearby merchants group automatically. Players can name markets with `[Home]` signs. |
+| Villager trade commissions | Home owners can earn emeralds, review transactions and collect earnings when commissions are enabled. |
+| Server settings | Customize branding, merchant visibility and permissions. |
+| Shopkeepers | Include player shops and their configured currencies. |
+| JourneyMap | Share Home locations as in-game waypoints. |
 
-![Trail Supplies at West Market with prices, a sold-out saddle and an enchanted diamond pickaxe](docs/images/shops.png)
+## Compatibility
 
-Three librarians sell Mending. The one at West Market wants 12 emeralds and a book.
+| Component | Requirement | Tested versions |
+| --- | --- | --- |
+| Paper | Required | 26.3 build 278 and 26.4.1 beta build 93 |
+| Java | Required | 25 |
+| BlueMap | Required | 5.31 |
+| Shopkeepers | Optional. Enables player shops | 2.29.0 |
+| JourneyMap | Optional. Shares Home waypoints | 6.0.12 |
 
-![Enchanted Books comparing the levels, locations and prices of librarian trades at West Market and East Harbor](docs/images/books.png)
+Players can join with vanilla Minecraft. Only players who want JourneyMap waypoints need the client mod. Villager trades work without Shopkeepers.
 
 ## Install
 
-Requires Paper, BlueMap and Java 25. Players can join with vanilla Minecraft.
+1. Install BlueMap on Paper and verify that the map opens in a browser.
+2. Stop Paper. Place the [release JAR](https://github.com/DirtyPeanut/BlueMapTradeDirectory/releases/latest) in `plugins/`, replacing the previous JAR if updating.
+3. Start Paper. As an operator, run `/bmtrades status` to check the integrations.
+4. Trade with a villager. Place a sign nearby with `[Home]` on the first line and `West Market` on the second. Keep the area loaded while the directory updates.
+5. Click **Trade directory** on BlueMap. In the web directory, open **Villagers** and expand **West Market**.
 
-Tested with Java 25 and BlueMap 5.31 on Paper 26.3 build 278 and Paper 26.4.1 beta build 93. Server-side waypoint sync was tested with JourneyMap 6.0.12 for each Minecraft version. Player shops were tested with Shopkeepers 2.29.0.
+## Documentation
 
-1. Install BlueMap for Paper and make sure the map works.
-2. Put the plugin JAR in `plugins/` and restart Paper. If you're updating, replace the old JAR first.
-3. As an operator, put `[Home]` on the first line of a sign near a villager you've traded with. Put `West Market` on the second line.
-4. Click **Trade directory** on BlueMap. In the web directory, select **Villagers**. Expand **West Market** to see the trades.
+### For players
 
-By default, player shops can appear anywhere in an enabled world. Villagers need a Home within 64 horizontal blocks. Anyone with access to BlueMap can see published names, trades and coordinates. [Review the visibility settings](docs/configuration.md#homes-and-publication) before sharing the map.
+- [Search trades and compare enchanted books](docs/player-guide.md)
+- [Find shops that buy your items](docs/player-guide.md#who-buys-what-i-have)
+- [Check availability](docs/player-guide.md#is-the-trade-still-available)
+- [Register a trading hall](docs/player-guide.md#how-do-i-put-my-trading-hall-on-the-map)
+- [Review sales and collect commissions](docs/player-guide.md#how-do-i-collect-commissions)
 
-In Minecraft, `/bmtrades` gives you the web directory address. Use `/bmtrades mending` for a link to the Mending search results. Set [`web.public-url`](docs/configuration.md#website-settings) to make the link clickable.
+### For server owners
 
-## Optional integrations
+- [Configuration and permissions](docs/configuration.md#commands-and-permissions)
+- [Homes and merchant visibility](docs/configuration.md#homes-and-publication)
+- [Villager commissions](docs/configuration.md#villager-commissions)
+- [Website branding and clickable chat links](docs/configuration.md#website-settings)
+- [JourneyMap setup](docs/configuration.md#journeymap)
+- [Troubleshooting](docs/configuration.md#troubleshooting)
 
-**Shopkeepers** adds player shops to BlueMap and the directory. In the web directory, players can filter shops by type. The directory uses the currencies configured in Shopkeepers and shows stock status when available.
+## Known limitations
 
-**JourneyMap** shares `[Home]` locations as in-game waypoints. Install JourneyMap for Paper and [enable waypoint sharing](docs/configuration.md#journeymap). Players with the JourneyMap client mod can choose which Homes to show under **Global** in the waypoint manager. Sharing is off by default.
+Anyone with directory access can see published merchant names, trades and coordinates. By default, player shops can appear anywhere in enabled worlds. Villagers must have traded with a player and be within 64 horizontal blocks of a registered Home. Only operators can register Homes by default.
 
-## Guides
+Stock reflects the last check. A trade may sell out before the next update. Commissions and waypoint sharing are off by default.
 
-- [Player guide](docs/player-guide.md) covers searches, stock icons and Home signs.
-- [Server settings](docs/configuration.md) covers permissions and map setup.
-- [Villager commissions](docs/configuration.md#villager-commissions) explains who earns emeralds and how to test payouts.
-- [JourneyMap setup](docs/configuration.md#journeymap) covers shared Home waypoints and existing player maps.
+## Development
 
-## Build and verify
+See [Contributing](CONTRIBUTING.md) for the build environment, tests and pull request workflow.
 
-Use the Gradle wrapper with JDK 25. Run `gradlew.bat clean build` on Windows or `sh gradlew clean build` on Linux and macOS. Install the JAR in `build/libs/` without the `-sources` suffix. See the [changelog](CHANGELOG.md) for the four-part version scheme.
+## Support and contributing
 
-Gradle resolves Paper and BlueMap from their Maven repositories. The Shopkeepers adapter uses the full plugin artifact. For an offline build, put the matching `Shopkeepers-2.29.0.jar` in the ignored `libs/` directory and use a populated Gradle cache. Keep server JARs and generated icon archives out of source control.
-
-Run `node tests/test.cjs` with Playwright and Chrome available for local browser checks. The test intercepts all page requests and uses sample data.
+[Report a bug or request a feature](https://github.com/DirtyPeanut/BlueMapTradeDirectory/issues/new/choose). Include the plugin version and Paper build with bug reports. Follow the [private reporting instructions](SECURITY.md) for security issues.
 
 ## Credits and license
 

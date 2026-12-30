@@ -30,6 +30,10 @@ Use `/bmtrades status` to check BlueMap and the optional integrations. For click
 
 Command permissions control in-game actions. Use your web server's access controls to restrict who can read the directory.
 
+## Player shops
+
+Install Shopkeepers to list player shops in the web directory and on BlueMap. Players can filter by shop type. The directory reads the currencies configured in Shopkeepers. See [Maps and updates](#maps-and-updates) for refresh settings.
+
 ## Homes and publication
 
 Review the publication settings before exposing BlueMap. The Minecraft whitelist does not restrict access to a public website. The public feed includes names, items, prices and exact coordinates. A Home can include another player's merchants.
