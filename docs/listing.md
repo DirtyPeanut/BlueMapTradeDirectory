@@ -24,11 +24,15 @@ Anyone with directory access can see published names, trades and coordinates.
 
 ### Documentation
 
-[Installation](https://github.com/DirtyPeanut/BlueMapTradeDirectory#install) · [Player guide](https://github.com/DirtyPeanut/BlueMapTradeDirectory/blob/main/docs/player-guide.md) · [Server settings](https://github.com/DirtyPeanut/BlueMapTradeDirectory/blob/main/docs/configuration.md)
+- [Player guide](https://github.com/DirtyPeanut/BlueMapTradeDirectory/blob/main/docs/player-guide.md)
+- [Installation](https://github.com/DirtyPeanut/BlueMapTradeDirectory#install)
+- [Server configuration](https://github.com/DirtyPeanut/BlueMapTradeDirectory/blob/main/docs/configuration.md)
 
-[Homes and visibility](https://github.com/DirtyPeanut/BlueMapTradeDirectory/blob/main/docs/configuration.md#homes-and-publication) · [Commissions](https://github.com/DirtyPeanut/BlueMapTradeDirectory/blob/main/docs/configuration.md#villager-commissions) · [JourneyMap setup](https://github.com/DirtyPeanut/BlueMapTradeDirectory/blob/main/docs/configuration.md#journeymap)
+### Project links
 
-[Source code](https://github.com/DirtyPeanut/BlueMapTradeDirectory) · [Changelog](https://github.com/DirtyPeanut/BlueMapTradeDirectory/blob/main/CHANGELOG.md) · [Report an issue](https://github.com/DirtyPeanut/BlueMapTradeDirectory/issues) · [MIT license](https://github.com/DirtyPeanut/BlueMapTradeDirectory/blob/main/LICENSE)
+- [Source code](https://github.com/DirtyPeanut/BlueMapTradeDirectory)
+- [Changelog](https://github.com/DirtyPeanut/BlueMapTradeDirectory/blob/main/CHANGELOG.md)
+- [Report an issue](https://github.com/DirtyPeanut/BlueMapTradeDirectory/issues)
 
 ### Screenshots
 
