@@ -10,6 +10,8 @@ Gradle resolves Paper and BlueMap from their Maven repositories. The Shopkeepers
 
 Run `node tests/test.cjs` with Playwright and Chrome available for local browser checks. The test intercepts all page requests and uses sample data.
 
+On a local Paper server, run `/bmtrades browse` with two players near the same merchant. Check that only the player who clicks **[Locate]** sees particles. Test `/bmtrades list homes` as the sign owner and as another player. With JourneyMap enabled, check **G-Homes** after a reload and restart.
+
 ## Pull requests
 
 1. Create a branch from `main`. Keep each change focused and add a regression test for changed behavior.

@@ -270,6 +270,12 @@ public final class Directory extends JavaPlugin implements Listener {
     private boolean stopping;
     volatile long lastWarning;
     Settings settings;
+    private volatile TradeSearch search;
+    private final MerchantLocator locator = new MerchantLocator(this);
+    Entry publishedMerchant(String key) {
+        var current=search;
+        return current==null || !entries.containsKey(key) ? null : current.entry(key);
+    }
     volatile long publishedAt;
     volatile int publishedShops, publishedVillagers;
     volatile String iconStatus="waiting";
@@ -280,7 +286,9 @@ public final class Directory extends JavaPlugin implements Listener {
         }catch(IOException ex){getLogger().log(Level.WARNING,"Cannot record last working radius",ex);}
     }
     void configure(Settings next){
+        search=null;
         settings=next;
+        locator.clear();
         shopsOnly=next.shopsOnly();
         villagersOnly=next.villagersOnly();
         radius=next.grouping();
@@ -303,6 +311,7 @@ public final class Directory extends JavaPlugin implements Listener {
                 commissions.start();
                 Bukkit.getPluginManager().registerEvents(commissions,this);
             }
+            Bukkit.getOnlinePlayers().forEach(commissions::remember);
         }else if(commissions!=null){
             commissions.stop();
             commissions=null;
@@ -310,17 +319,22 @@ public final class Directory extends JavaPlugin implements Listener {
     }
     @Override public boolean onCommand(org.bukkit.command.CommandSender sender,
             org.bukkit.command.Command command,String label,String[] args){
-        String action=args.length==1?args[0].toLowerCase(Locale.ROOT):"";
-        if(commissions!=null&&Commissions.command(args)){
-            commissions.handle(sender,args);
+        String action=args.length==0?"help":args[0].toLowerCase(Locale.ROOT);
+        if(action.equals("commission")){
+            if(commissions!=null)commissions.handle(sender,args);
+            else sender.sendMessage("Commissions are disabled.");
             return true;
         }
-        if(action.equals("reload")||action.equals("web")||action.equals("status")){
-            if(!sender.hasPermission(action.equals("status")?"tradedirectory.admin":"tradedirectory.reload")){
+        if(action.equals("reload")||action.equals("status")){
+            if(!TradeChat.permitted(sender,action)){
                 sender.sendMessage("You don't have permission to run this command.");
                 return true;
             }
-            if(action.equals("web")){
+            if(args.length>1){
+                if(!action.equals("reload")||args.length!=2||!args[1].equalsIgnoreCase("web")){
+                    sender.sendMessage(action.equals("reload")?"/bmtrades reload [web]":"/bmtrades status");
+                    return true;
+                }
                 if(api==null){sender.sendMessage("BlueMap is not ready.");return true;}
                 try{
                     DirectoryAssets.update(this,root,getDataFolder().toPath().resolveSibling(getFile().getName()),getServer().getUpdateFolderFile().toPath());
@@ -363,29 +377,57 @@ public final class Directory extends JavaPlugin implements Listener {
             }catch(Exception ex){sender.sendMessage("Could not reload the trade directory. "+ex.getMessage());}
             return true;
         }
-        if(!sender.hasPermission("tradedirectory.use")){
-            sender.sendMessage("You don't have permission to run this command.");
+        var index=search;
+        if(action.equals("locate")){
+            if(sender instanceof org.bukkit.entity.Player player && player.hasPermission("tradedirectory.use"))
+                locator.start(player,args);
+            else sender.sendMessage("You can't use that command here.");
             return true;
         }
-        String query=String.join(" ",args);
-        String target=settings.search(query);
-        if(settings.web().url().isEmpty())sender.sendMessage("Open "+target+" on the server's BlueMap site.");
-        else sender.sendMessage(Component.text((query.isBlank()?settings.web().title():"Search for "+query)+" - "+target)
-                .clickEvent(net.kyori.adventure.text.event.ClickEvent.openUrl(target)));
+        if(action.equals("list")){
+            TradeChat.homes(sender,args,settings,index,signs.values(),radius,commissions);
+            return true;
+        }
+        TradeChat.execute(sender,action,args,settings,index,commissions!=null,
+            lookup -> lookupTrades(sender,index,lookup,true));
         return true;
+    }
+    // Only the immutable lookup and index cross to the worker. Sender access and
+    // the in-flight set stay on the server thread.
+    private final Set<org.bukkit.command.CommandSender> searching=new HashSet<>();
+    private void lookupTrades(org.bukkit.command.CommandSender sender,TradeSearch index,TradeChat.Lookup lookup,boolean retry){
+        if(searching.size()>=16){
+            sender.sendMessage("Trade search is busy. Try again shortly.");
+            return;
+        }
+        if(!searching.add(sender)){
+            sender.sendMessage("Your previous search is still running.");
+            return;
+        }
+        var scheduler=Bukkit.getScheduler();
+        java.util.concurrent.CompletableFuture.supplyAsync(
+            () -> lookup.run(index),task -> scheduler.runTaskAsynchronously(this,task)
+        ).whenCompleteAsync((hits,error)->{
+            searching.remove(sender);
+            if(sender instanceof org.bukkit.entity.Player player&&!player.isOnline())return;
+            if(!sender.hasPermission("tradedirectory.use"))return;
+            if(error!=null){
+                getLogger().log(Level.WARNING,"Trade search failed",error);
+                sender.sendMessage("Trade search failed.");
+            }else if(search!=index){
+                // A normal refresh can land between the query and the next tick.
+                var latest=search;
+                if(retry&&latest!=null)lookupTrades(sender,latest,lookup,false);
+                else sender.sendMessage("The directory changed. Please search again.");
+            }else{
+                TradeChat.results(sender,settings,lookup,hits,sender instanceof org.bukkit.entity.Player p
+                    ? locator.links(p) : hit -> Component.empty());
+            }
+        },task -> scheduler.runTask(this,task));
     }
     @Override public List<String> onTabComplete(org.bukkit.command.CommandSender sender,
             org.bukkit.command.Command cmd,String alias,String[] args){
-        if(args.length==2&&args[0].equalsIgnoreCase("commission")&&commissions!=null&&sender.hasPermission("tradedirectory.commission.admin"))
-            return List.of("audit","revoke").stream().filter(s->s.startsWith(args[1].toLowerCase(Locale.ROOT))).toList();
-        if(args.length!=1)return List.of();
-        var result=new ArrayList<String>();
-        if(commissions!=null)result.addAll(Commissions.suggestions(sender,args[0]));
-        for(var action:List.of("status","reload","web")){
-            if(action.startsWith(args[0].toLowerCase(Locale.ROOT))
-                &&sender.hasPermission(action.equals("status")?"tradedirectory.admin":"tradedirectory.reload"))result.add(action);
-        }
-        return result;
+        return TradeChat.complete(sender,args,search,commissions!=null);
     }
     private Settings readSettings(){
         try{
@@ -408,6 +450,8 @@ public final class Directory extends JavaPlugin implements Listener {
         loadSigns();
         applyCommissions(prepareCommissions(settings));
         visibility=new WaypointVisibility(this);
+        Bukkit.getPluginManager().registerEvents(locator,this);
+        Bukkit.getScheduler().runTaskTimer(this,locator::tick,10,10);
         Bukkit.getPluginManager().registerEvents(visibility,this);
         Bukkit.getPluginManager().registerEvents(this,this);
         // Check for BlueMap readiness each second. Only run the scan on the configured interval.
@@ -422,6 +466,7 @@ public final class Directory extends JavaPlugin implements Listener {
         if(commissions!=null)commissions.stop();
         synchronized(publishLock){
             stopping=true;
+            search=null;
             if(root!=null)try{clearFeed(root);}catch(IOException ex){warn(ex);}
         }
         if(dirtyHomes)saveSigns();
@@ -445,6 +490,7 @@ public final class Directory extends JavaPlugin implements Listener {
         var web=next.getWebApp();
         root=web.getWebRoot().resolve(settings.web().directory());
         Files.createDirectories(root);
+        search=null;
         clearFeed(root);
         DirectoryAssets.install(this,root);
         if(api!=next)web.registerScript(settings.web().directory()+"/map.js?v="+
@@ -574,8 +620,10 @@ public final class Directory extends JavaPlugin implements Listener {
     }
     static boolean publish(Entry e,List<Home> homes,boolean shopsOnly,boolean villagersOnly){
         if(!(e.kind.equals("Villager")?villagersOnly:shopsOnly))return true;
-        return homes.stream().anyMatch(h->h.map.equals(e.map)
-            &&Math.hypot((double)e.x-h.x,(double)e.z-h.z)<=h.radius);
+        return homes.stream().anyMatch(h->contains(h,e));
+    }
+    static boolean contains(Home h,Entry e){
+        return h.map.equals(e.map)&&Math.hypot((double)e.x-h.x,(double)e.z-h.z)<=h.radius;
     }
     static String id(Villager v){return "v"+v.getUniqueId();}
     static boolean locked(int xp,int level){return xp>0||level>1;}
@@ -607,7 +655,7 @@ public final class Directory extends JavaPlugin implements Listener {
             if(!journeyMapEnabled)syncHomes(List.of(),Set.of());
             var next=BlueMapAPI.getInstance().orElse(null);
             if(next==null){
-                if(api!=null&&!writing){clearFeed(root);api=null;}
+                if(!writing){search=null;if(api!=null){clearFeed(root);api=null;}}
                 return;
             }
             if(writing)return;
@@ -649,8 +697,14 @@ public final class Directory extends JavaPlugin implements Listener {
             Bukkit.getScheduler().runTaskAsynchronously(this,()->{
                 try{
                     byte[] bytes=gson.toJson(feed).getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                    // A failed search index must not block visibility changes in trades.json.
+                    TradeSearch index=null;
+                    try{index=new TradeSearch(feed);}
+                    catch(RuntimeException ex){warn(new IllegalStateException("Could not index published trades",ex));}
                     synchronized(publishLock){
-                        if(!stopping)atomic(target,bytes);
+                        if(stopping)return;
+                        atomic(target,bytes);
+                        search=index;
                     }
                     publishedVillagers=(int)feed.entries.stream().filter(e->e.kind.equals("Villager")).count();
                     publishedShops=feed.entries.size()-publishedVillagers;

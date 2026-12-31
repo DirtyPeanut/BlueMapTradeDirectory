@@ -5,6 +5,10 @@ import org.bukkit.plugin.Plugin;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.Map;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
@@ -17,7 +21,8 @@ import java.util.UUID;
 public final class JourneyMapAdapter implements WaypointStore {
     private final String MOD_ID;
     private final String SIGN_KEY;
-    private static final String GLOBAL_GROUP = "journeymap_global_default";
+    private final JourneyGroups groups;
+    private final Method getGroupId, disableGroup, disabledGroups, disabledPoints;
 
     private final Plugin plugin;
     private final Object api;
@@ -41,6 +46,8 @@ public final class JourneyMapAdapter implements WaypointStore {
         var factory = loader.loadClass("journeymap.api.v2.common.waypoint.WaypointFactory");
         var pos = loader.loadClass("net.minecraft.core.BlockPos");
         api = server.getField("INSTANCE").get(null);
+        groups = new JourneyGroups(loader, server, factory, api, MOD_ID);
+        getGroupId = loader.loadClass("journeymap.common.waypoint.WaypointImpl").getMethod("getGroupId");
         list = server.getMethod("getGlobalWaypoints");
         find = server.getMethod("getGlobalWaypoint", String.class);
         save = server.getMethod("addGlobalWaypoint", waypoint);
@@ -80,6 +87,9 @@ public final class JourneyMapAdapter implements WaypointStore {
         getPlayerData = playerData.getMethod("getPlayerData");
         getPlayer = playerData.getMethod("getPlayer", UUID.class);
         disableWaypoint = getPlayer.getReturnType().getMethod("addDisabledGlobalWaypointId", String.class);
+        disableGroup = getPlayer.getReturnType().getMethod("addDisabledGlobalGroupId", String.class);
+        disabledPoints = getPlayer.getReturnType().getMethod("getDisabledGlobalWaypointIds");
+        disabledGroups = getPlayer.getReturnType().getMethod("getDisabledGlobalGroupIds");
         setDirty = playerData.getMethod("setDirty");
         sendGlobalScope = getHandler.getReturnType().getMethod("sendGlobalScopeToPlayer",
                 loader.loadClass("net.minecraft.server.level.ServerPlayer"));
@@ -101,16 +111,32 @@ public final class JourneyMapAdapter implements WaypointStore {
     }
 
     @Override
+    public boolean prepareGroups(Collection<Point> points) throws Exception {
+        requireEnabled();
+        return groups.prepare(points);
+    }
+
+    @Override
+    public boolean pruneGroups() throws Exception {
+        requireEnabled();
+        var used = new HashSet<String>();
+        for (Object waypoint : (List<?>) list.invoke(api)) used.add((String) getGroupId.invoke(waypoint));
+        return groups.prune(used);
+    }
+
+    @Override
     public List<Existing> owned() throws Exception {
         requireEnabled();
         var result = new ArrayList<Existing>();
         for (Object waypoint : (List<?>) list.invoke(api)) {
             var key = signKey(waypoint);
             if (key == null) continue;
+            var group = (String) getGroupId.invoke(waypoint);
             var point = new Point(key, (String) getName.invoke(waypoint),
                     Objects.toString(getDescription.invoke(waypoint), ""), (String) getDimension.invoke(waypoint),
                     (int) getX.invoke(waypoint), (int) getY.invoke(waypoint), (int) getZ.invoke(waypoint),
-                    Objects.toString(getIcon.invoke(waypoint), ""));
+                    Objects.toString(getIcon.invoke(waypoint), ""),
+                    groups.label(group), groups.layer(group));
             result.add(new Existing((String) getGuid.invoke(waypoint), point));
         }
         return result;
@@ -125,7 +151,6 @@ public final class JourneyMapAdapter implements WaypointStore {
         if (guid == null || guid.isBlank() || find.invoke(api, guid) != null) {
             throw new IllegalStateException("JourneyMap did not generate a new waypoint ID");
         }
-        setGroupId.invoke(waypoint, GLOBAL_GROUP);
         setCustomData.invoke(waypoint, SIGN_KEY, guid + ":" + point.key());
         setDescription.invoke(waypoint, point.description());
         persist(waypoint, guid, point);
@@ -155,8 +180,10 @@ public final class JourneyMapAdapter implements WaypointStore {
             throw new IllegalStateException("JourneyMap did not preserve sign ownership");
         }
         setIcon.invoke(waypoint, parseIdentifier.invoke(null, point.icon()));
+        var group = groups.id(point.layer());
+        setGroupId.invoke(waypoint, group);
         save.invoke(api, waypoint);
-        if (find.invoke(api, guid) != waypoint) {
+        if (find.invoke(api, guid) != waypoint || !group.equals(getGroupId.invoke(waypoint))) {
             throw new IllegalStateException("JourneyMap declined a global waypoint change");
         }
     }
@@ -174,22 +201,50 @@ public final class JourneyMapAdapter implements WaypointStore {
             throw new IllegalStateException("JourneyMap declined a global waypoint removal");
     }
 
-    /** Apply initial visibility to new sign IDs only. Future changes belong to the player. */
-    public void hideForPlayer(UUID playerId, Collection<String> guids) throws Exception {
+    /** A player chooses visibility per group. Keep individual IDs only for ungrouped pins during upgrade. */
+    Map<String, String> visibilityIds() throws Exception {
         requireEnabled();
-        if (guids.isEmpty()) return;
-        for (var guid : guids) {
-            var waypoint = find.invoke(api, guid);
-            if (signKey(waypoint) == null || !guid.equals(getGuid.invoke(waypoint))) {
-                throw new IllegalStateException("Refusing to hide an unrelated JourneyMap waypoint");
-            }
+        var ids = new HashMap<String, String>();
+        for (var waypoint : (List<?>) list.invoke(api)) {
+            if (signKey(waypoint) == null) continue;
+            var id = (String) getGuid.invoke(waypoint);
+            var group = (String) getGroupId.invoke(waypoint);
+            ids.put(id, group != null && groups.owns(group) ? "group:" + group : id);
         }
+        return ids;
+    }
 
-        // Match JourneyMap's visibility packet handler. The global waypoint itself
-        // must stay enabled or it disappears from the player's list entirely.
+    // A migrated group starts visible only if some previously seen member was visible.
+    // Never rewrite individual toggles, even when all members were hidden.
+    static Set<String> hiddenGroups(Map<String,String> moved, boolean globalHidden, Set<?> hiddenPoints) {
+        var hidden = new HashSet<>(moved.values());
+        if (!globalHidden) moved.forEach((id, group) -> {
+            if (!hiddenPoints.contains(id)) hidden.remove(group);
+        });
+        return hidden;
+    }
+
+    void hideForPlayer(UUID playerId, Collection<String> unseen, Map<String,String> migrated) throws Exception {
+        requireEnabled();
         var data = getPlayerData.invoke(null);
         var preferences = getPlayer.invoke(data, playerId);
-        for (var guid : guids) disableWaypoint.invoke(preferences, guid);
+        var hide = new HashSet<>(unseen);
+        if (!migrated.isEmpty()) hide.addAll(hiddenGroups(migrated,
+                ((Set<?>) disabledGroups.invoke(preferences)).contains("journeymap_global_default"),
+                (Set<?>) disabledPoints.invoke(preferences)));
+        if (hide.isEmpty()) return;
+        for (var key : hide) {
+            if (key.startsWith("group:")) {
+                var id = key.substring(6);
+                if (!groups.owns(id)) throw new IllegalStateException("Unrelated JourneyMap group");
+                disableGroup.invoke(preferences, id);
+            } else {
+                var waypoint = find.invoke(api, key);
+                if (signKey(waypoint) == null || !key.equals(getGuid.invoke(waypoint)))
+                    throw new IllegalStateException("Unrelated JourneyMap waypoint");
+                disableWaypoint.invoke(preferences, key);
+            }
+        }
         setDirty.invoke(data);
 
         var player = plugin.getServer().getPlayer(playerId);

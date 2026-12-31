@@ -2,6 +2,55 @@
 
 Versions use four numbers for milestone, major feature, minor feature and bug fix, in that order.
 
+## 0.9.1.0
+
+### What's new
+
+- **Compare item prices in the web directory.** Enter an item or enchantment in **Item Search**. Expand an item to see what you can buy and sell across villagers and player shops. Use the dropdown to filter by direction. Compare unit prices within each currency. Mixed payments and barter follow the priced offers.
+- **Check your Homes.** Run `/bmtrades list homes` to see your signs, grouping radius, listed villagers and shops, and commission eligibility.
+- **Search trades in chat.** Use `/bmtrades search mending` to see matching offers from villagers and player shops. Each row shows what you pay and what you get.
+- **Find buyers and sellers.** Use `/bmtrades buy efficiency 5` to find Efficiency 5 offers or `/bmtrades sell carrot` to find buyers for your carrots. Leave out the item name to search for what you're holding in your main hand.
+- **Compare offers.** Available trades appear first. Comparable offers sort by price per item, then distance. Chat shows five results per page and flags sold-out trades, closed shops and unknown stock.
+- **Identify a merchant in game.** Click **[Locate]** within 32 blocks to see particles above a merchant for five seconds. If you can’t see the merchant, you get directions to its listed position. Only you see the result.
+- **Find nearby merchants.** Run `/bmtrades browse` to see merchants in your world, nearest first. Hover over a result for the market name, coordinates and the last check time. If the server has `web.public-url` set, click the result to locate the merchant on BlueMap.
+- **Home waypoints have their own JourneyMap group.** Turn **G-Homes** on or off to show or hide all Homes. You can still hide individual waypoints.
+
+### Other improvements
+
+- The directory hides tabs with no trades. When no trades are listed, the tabs and filters disappear until the next trades arrive.
+- `/bmtrades` and `/bmtrades help` show the commands you can use. Tab completion suggests items, enchantments and professions from published trades.
+- Chat searches use the same visibility settings as the web directory. Searching doesn't load chunks or scan the world.
+
+### Bug fixes
+
+- **Enchanted Books** now sorts matching payments by price per book. A trade for a plain book alone used to sort as free. Barter now appears last within each level.
+- Searching for `Efficiency 5` now excludes books with Efficiency 4 and a different level 5 enchantment. The same search works across directory tabs and chat.
+
+### Upgrading from 0.9.0.0
+
+Replace the JAR and restart Paper. Existing Homes, commission balances and transaction history carry over.
+
+Everyone with `tradedirectory.use` can now see published trades and coordinates in chat. Review this permission if your web map requires a login.
+
+Synced Home waypoints move into **G-Homes** automatically. Keep `waypoint-visibility/` so players retain their individual settings. Groups with no previously visible waypoints stay hidden on upgrade. The group starts hidden by default for new players. New Homes follow the group setting.
+
+If you use a permissions manager, move both grants and denials to the new nodes. Both still default to operators. The old nodes have been removed.
+
+- `tradedirectory.admin` becomes `tradedirectory.status` for `/bmtrades status`.
+- `tradedirectory.commission.admin` becomes `tradedirectory.commission.audit` for `/bmtrades commission audit <owner-uuid>`.
+
+Offline Home owners need a saved permission check to earn commissions. Owners without one start earning after they log in if they have `tradedirectory.commission`.
+
+Update any scripts or command menus that use the old commands.
+
+- Replace `/bmtrades mending` with `/bmtrades search mending` for chat results or `/bmtrades open mending` for the web link. Use `/bmtrades open` to open the full directory.
+- Use `/bmtrades commission status` to check eligibility at your location. Use `/bmtrades commission earnings` for both your balance and lifetime earnings by Home. This replaces `/bmtrades balance` and `/bmtrades earnings`.
+- Use `/bmtrades commission history` and `/bmtrades commission collect` in place of `/bmtrades history` and `/bmtrades collect`.
+- `/bmtrades commission revoke` has been removed. Break the Home sign to remove its registration. The owner keeps past earnings.
+- Replace `/bmtrades web` with `/bmtrades reload web`. Use `/bmtrades reload` as before for configuration changes.
+
+[Player guide](https://github.com/DirtyPeanut/BlueMapTradeDirectory/blob/main/docs/player-guide.md) · [Server settings](https://github.com/DirtyPeanut/BlueMapTradeDirectory/blob/main/docs/configuration.md)
+
 ## 0.9.0.0
 
 BlueMap Trade Directory adds merchant markers to BlueMap and a separate web directory for villager trades and player shops.

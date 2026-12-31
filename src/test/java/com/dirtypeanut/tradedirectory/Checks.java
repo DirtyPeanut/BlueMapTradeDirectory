@@ -31,6 +31,7 @@ public class Checks {
             "world_the_end","minecraft:the_end");
         var homeList=List.of(h,nether,end);
         var points=Directory.homePoints(homeList,dimensions.keySet(),dimensions);
+        if(!points.stream().allMatch(p -> "G-Homes".equals(p.group())))throw new AssertionError("Home group");
         if(points.size()!=3||points.stream().map(WaypointStore.Point::key).distinct().count()!=3||
             !points.stream().map(WaypointStore.Point::dimension).toList().equals(
                 List.of("minecraft:overworld","minecraft:the_nether","minecraft:the_end")))
@@ -46,9 +47,13 @@ public class Checks {
         var store=new TestStore();
         if(!sync.apply(store,points)||sync.apply(store,points)||store.broadcasts!=1)
             throw new AssertionError("Unexpected repeat broadcasts");
+        var restarted=new WaypointSync();
+        int[] checks={0};
+        if(restarted.apply(store,points,()->checks[0]++)||restarted.apply(store,points,()->checks[0]++)
+                ||checks[0]!=1||store.broadcasts!=1)throw new AssertionError("Initialize online players once after restart");
         var home=points.getFirst();
         store.points.put("id1",new WaypointStore.Point(home.key(),home.name(),home.description(),home.dimension(),
-            home.x(),home.y(),home.z(),""));
+            home.x(),home.y(),home.z(),"",null,null));
         if(!sync.apply(store,points)||!home.equals(store.points.get("id1"))||sync.apply(store,points)
                 ||store.broadcasts!=2||store.serial!=3)throw new AssertionError("Upgrade icon in place exactly once");
         var renamed=Directory.homePoints(List.of(new Directory.Home(h.map(),h.x(),h.y(),h.z(),"New name",256)),

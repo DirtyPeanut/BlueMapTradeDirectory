@@ -16,27 +16,37 @@ Edit `plugins/BlueMapTradeDirectory/config.yml`. Run `/bmtrades reload`, then re
 
 ## Commands and permissions
 
-Use `/bmtrades status` to check BlueMap and the optional integrations. For clickable links, set [`web.public-url`](#website-settings).
+Use `/bmtrades help` to see your commands. Use `/bmtrades status` to check BlueMap and the optional integrations. For clickable links, set [`web.public-url`](#website-settings).
 
 | Command or action | Permission | Default |
 | --- | --- | --- |
-| `/bmtrades` | `tradedirectory.use` | Everyone |
-| `/bmtrades mending` | `tradedirectory.use` | Everyone |
-| `/bmtrades status` | `tradedirectory.admin` | Operators |
+| `/bmtrades` or `/bmtrades help` | None | Everyone |
+| [Search, buy, sell, browse, list homes and open](player-guide.md#search-in-chat) | `tradedirectory.use` | Everyone |
+| Personal commission commands | `tradedirectory.use` | Everyone when commissions are enabled |
+| `/bmtrades status` | `tradedirectory.status` | Operators |
 | `/bmtrades reload` | `tradedirectory.reload` | Operators |
+| `/bmtrades reload web` | `tradedirectory.reload` | Operators |
 | Register or rename a Home | `tradedirectory.home` | Operators |
 | Earn commissions | `tradedirectory.commission` | Operators |
-| Audit commissions or revoke a Home | `tradedirectory.commission.admin` | Operators |
+| `/bmtrades commission audit <owner-uuid>` | `tradedirectory.commission.audit` | Operators |
 
-Command permissions control in-game actions. Use your web server's access controls to restrict who can read the directory.
+Manage grants and denials in your server’s permissions manager. Status, reload and commission audits are independent. Players with `tradedirectory.use` can collect past earnings even if they no longer have permission to earn commissions.
+
+**Upgrading from 0.9.0.0** Move any grants or denials from `tradedirectory.admin` to `tradedirectory.status` and from `tradedirectory.commission.admin` to `tradedirectory.commission.audit`. The old nodes have no effect.
+
+Players with `tradedirectory.use` can see published trades and coordinates in chat even if the website requires a login. Manage chat access and website access separately.
+
+**[Locate]** requires `tradedirectory.use`. The link appears within 32 blocks of the listed position, including height. Only visible merchants get particles. Otherwise the player gets directions to the listed position. Players can only use links from their own latest results.
 
 ## Player shops
 
-Install Shopkeepers to list player shops in the web directory and on BlueMap. Players can filter by shop type. The directory reads the currencies configured in Shopkeepers. See [Maps and updates](#maps-and-updates) for refresh settings.
+Install Shopkeepers to list player shops in the web directory and on BlueMap. Players can filter by shop type. Item Search reads the base currency, higher denomination and exchange rate from Shopkeepers. Villagers always use emeralds. The directory compares prices within each currency. See [Maps and updates](#maps-and-updates) for refresh settings.
 
 ## Homes and publication
 
-Review the publication settings before exposing BlueMap. The Minecraft whitelist does not restrict access to a public website. The public feed includes names, items, prices and exact coordinates. A Home can include another player's merchants.
+Players with `tradedirectory.use` can run `/bmtrades list homes` to see their own registered signs. The list counts only merchants published in the directory. It grants no permission to register or edit signs.
+
+Review the publication settings before exposing BlueMap. The Minecraft whitelist does not restrict access to a public website. The public feed includes names, items, prices and exact coordinates.
 
 Write `[Home]` on the first line of a sign and an optional name below it. A Home publishes its creator and coordinates. A Home can expose other players' nearby merchants. Only the creator can edit its registered side. Remove its tag or break the sign to remove the location. It grants no land protection.
 
@@ -65,23 +75,22 @@ An eligible Home owner earns 5% of the emeralds other survival or adventure play
 
 Limits reset at midnight UTC. Set either limit to 0 for unlimited. The final purchase can earn a partial commission up to the limit. Collecting does not reset the limits. Enable both `enabled` and `shadow` to preview the economy. Shadow earnings cannot be converted to real earnings.
 
-Home registration and earning permission are separate. Only operators earn by default. Online owners use their current permissions. For an offline owner the plugin uses their last observed permission at registration, login or logout. A changed operator status or default requires a new permission check. Without a saved decision, the configured default applies. Changes made by an external permissions plugin while a player is offline may require a login.
+Home registration and earning permission are separate. Only operators earn by default. Online owners use their current permissions. Offline owners earn only if their last permission check allowed it and their operator status and the configured default still match. The plugin saves the result when an owner registers a Home, joins or leaves, and for online owners when settings reload. If there’s no saved result, the owner must log in before earning. Permission changes made while the owner is offline take effect on their next login.
 
 Players with `tradedirectory.use` can use the following commands when commissions are enabled.
 
 | Command | Purpose |
 | --- | --- |
-| `/bmtrades commission` | Check eligibility at the current location |
-| `/bmtrades balance` | Show the current balance |
-| `/bmtrades history [page]` | See who bought what at your Homes, the price paid and your commission |
-| `/bmtrades earnings` | Show lifetime earnings by Home and the remaining balance |
-| `/bmtrades collect` | Withdraw whole emeralds that fit in inventory. Fractions and unclaimed emeralds remain available |
+| `/bmtrades commission status` | Check eligibility at the current location |
+| `/bmtrades commission history [page]` | See who bought what at your Homes, the price paid and your commission |
+| `/bmtrades commission earnings` | Show lifetime earnings by Home and the remaining balance |
+| `/bmtrades commission collect` | Withdraw whole emeralds that fit in inventory. Fractions and unclaimed emeralds remain available |
 
 History shows five rows per page and keeps the latest 100 rows across your Homes. Consecutive purchases by the same player at the same Home share a row if the item, quantity and price match and the purchases fall within 60 seconds of the first trade on the same UTC day. Each trade counts separately toward the limits. The row shows the first purchase time, customer, total quantity, emeralds paid and commission earned. Hover for the Home and a breakdown. Purchases after a daily limit still count toward the quantity and price with zero additional commission.
 
-Click **Older** to continue through the same list. Run `/bmtrades history` again to refresh it. Only the owner can view this list in game. Shopkeepers transactions are excluded.
+Click **Older** to continue through the same list. Run `/bmtrades commission history` again to refresh it. Only the owner can view this list in game. Shopkeepers transactions are excluded.
 
-Operators with `tradedirectory.commission.admin` can use `/bmtrades commission audit <owner-uuid>` to review real and simulated totals. Look at a sign and use `/bmtrades commission revoke` to remove its Home registration. The sign text stays in place and past earnings remain with the owner. Remove registration permission separately to prevent re-registration.
+Anyone with `tradedirectory.commission.audit` can use `/bmtrades commission audit <owner-uuid>` to review real and simulated totals. Break the Home sign to remove its registration. The owner keeps past earnings. Manage registration and earning permissions through your server’s permission system.
 
 Back up the private `commissions/` folder together with player data. The plugin saves a pending withdrawal before handing out emeralds and records a matching receipt with the player's inventory. On reconnect, a pending withdrawal with no saved receipt is refunded. The plugin checks the new receipt in Paper's saved player file before confirming collection. Keep player data saving enabled. Avoid restoring either side of a payout independently.
 
@@ -134,7 +143,7 @@ Use a single lowercase directory name with letters, digits, underscores or hyphe
 
 ## JourneyMap
 
-Sharing Home waypoints is off by default. Players need the JourneyMap client mod to see them.
+Sharing Home waypoints is off by default. When enabled, players with the JourneyMap client mod can find Home names and coordinates in their waypoint manager, even if the website requires a login.
 
 **Already using JourneyMap on the client?** Back up existing maps and waypoints before adding the server plugin. If the server sends a world ID, JourneyMap may open a different folder. See [Keeping existing maps and waypoints](https://github.com/DirtyPeanut/BlueMapSignMarkersExtended/blob/main/docs/configuration.md#keeping-existing-maps-and-waypoints).
 
@@ -146,7 +155,11 @@ journey-map:
   visible-by-default: false
 ```
 
-Run `/bmtrades reload`. Open **Global** in JourneyMap's waypoint manager and turn on a Home. The visibility setting applies once to each new waypoint for each player.
+Run `/bmtrades reload`. Turn on **G-Homes** in JourneyMap’s waypoint manager. Trade Directory creates the group when it shares the first Home and removes it when empty. Other groups with the same name stay separate.
+
+The group starts hidden for each player unless you set `visible-by-default: true`. New Homes follow the group setting. Players can also hide individual Homes.
+
+On upgrade, existing Home waypoints move out of **Global** with their IDs and individual visibility settings intact. Individually hidden waypoints stay hidden even when the group is on. A group starts hidden if the player hid **Global** or had every previous waypoint in that group turned off. Otherwise, the group starts visible.
 
 Before removing either plugin, set `journey-map.enabled` to `false`, run `/bmtrades reload` and let the directory refresh with JourneyMap still installed.
 

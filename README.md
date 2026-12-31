@@ -13,14 +13,15 @@ BlueMap Trade Directory adds merchant markers to BlueMap and a separate searchab
 | Feature | How it works |
 | --- | --- |
 | Trade directory | Search by item, enchantment or villager profession. See who buys or sells an item and check availability. |
+| Item Search | Compare what villagers and player shops charge or pay per item. |
 | BlueMap markers | Each merchant pin links to that merchant’s trades. |
 | Enchanted books | Compare levels and prices across merchants. |
-| In-game search | Get a directory link with `/bmtrades` or a search result with `/bmtrades mending`. |
-| Market grouping | Nearby merchants group automatically. Players can name markets with `[Home]` signs. |
+| In-game search | Find buyers and sellers in chat. Use `/bmtrades buy mending` to compare offers or `/bmtrades browse` to find nearby merchants. Click **Locate** to highlight a nearby merchant or get directions if it’s out of sight. |
+| Market grouping | Nearby merchants group automatically. Players can name markets with `[Home]` signs and check their locations with `/bmtrades list homes`. |
 | Villager trade commissions | Home owners can earn emeralds, review transactions and collect earnings when commissions are enabled. |
 | Server settings | Customize branding, merchant visibility and permissions. |
 | Shopkeepers | Include player shops and their configured currencies. |
-| JourneyMap | Share Home locations as in-game waypoints. |
+| JourneyMap | Share Home waypoints in the G-Homes group. |
 
 ## Compatibility
 
@@ -37,8 +38,8 @@ Players can join with vanilla Minecraft. Only players who want JourneyMap waypoi
 ## Install
 
 1. Install BlueMap on Paper and verify that the map opens in a browser.
-2. Stop Paper. Place the [release JAR](https://github.com/DirtyPeanut/BlueMapTradeDirectory/releases/latest) in `plugins/`, replacing the previous JAR if updating.
-3. Start Paper. As an operator, run `/bmtrades status` to check the integrations.
+2. Stop Paper. Place the [release JAR](https://github.com/DirtyPeanut/BlueMapTradeDirectory/releases/latest) in `plugins/`. If updating, read the [upgrade notes](CHANGELOG.md#upgrading-from-0900) and replace the old JAR.
+3. Start Paper. As an operator, run `/bmtrades status` to check the integrations. Use `/bmtrades help` to see the commands you can run.
 4. Trade with a villager. Place a sign nearby with `[Home]` on the first line and `West Market` on the second. Keep the area loaded while the directory updates.
 5. Click **Trade directory** on BlueMap. In the web directory, open **Villagers** and expand **West Market**.
 
@@ -47,9 +48,10 @@ Players can join with vanilla Minecraft. Only players who want JourneyMap waypoi
 ### For players
 
 - [Search trades and compare enchanted books](docs/player-guide.md)
+- [Compare item prices](docs/player-guide.md#compare-item-prices) or [locate a merchant](docs/player-guide.md#which-librarian-is-it)
 - [Find shops that buy your items](docs/player-guide.md#who-buys-what-i-have)
 - [Check availability](docs/player-guide.md#is-the-trade-still-available)
-- [Register a trading hall](docs/player-guide.md#how-do-i-put-my-trading-hall-on-the-map)
+- [Register a trading hall](docs/player-guide.md#how-do-i-put-my-trading-hall-on-the-map) or [find your Homes](docs/player-guide.md#where-are-my-homes)
 - [Review sales and collect commissions](docs/player-guide.md#how-do-i-collect-commissions)
 
 ### For server owners
@@ -63,7 +65,7 @@ Players can join with vanilla Minecraft. Only players who want JourneyMap waypoi
 
 ## Known limitations
 
-Anyone with directory access can see published merchant names, trades and coordinates. By default, player shops can appear anywhere in enabled worlds. Villagers must have traded with a player and be within 64 horizontal blocks of a registered Home. Only operators can register Homes by default.
+Anyone with directory access or `tradedirectory.use` can see published merchant names, trades and coordinates. By default, player shops can appear anywhere in enabled worlds. Villagers must have traded with a player and be within 64 horizontal blocks of a registered Home. Only operators can register Homes by default.
 
 Stock reflects the last check. A trade may sell out before the next update. Commissions and waypoint sharing are off by default.
 

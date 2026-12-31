@@ -1,7 +1,7 @@
-# Share published pins with JourneyMap clients. Disable sync before removing the plugin.
+# Share published Homes with JourneyMap clients. Disable sync before removing the plugin.
 journey-map:
   enabled: false
-  # Apply once per player and waypoint. Never change the Global group.
+  # Apply once per player and group. New waypoints follow the group.
   visible-by-default: false
 
 # BlueMap root URL, including its path prefix. Leave blank to show relative links.

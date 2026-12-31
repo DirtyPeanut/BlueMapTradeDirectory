@@ -21,8 +21,8 @@ import static com.dirtypeanut.tradedirectory.CommissionLedger.*;
 /** A trade event alone never earns money. Paper increases the actual offer's use
  * counter after taking payment. Observe that transition before recording a sale. */
 final class Commissions implements Listener {
-    private static final String EARN="tradedirectory.commission", ADMIN=EARN+".admin";
-    private static final List<String> COMMANDS=List.of("balance","collect","earnings","history","commission");
+    private static final String EARN="tradedirectory.commission", AUDIT=EARN+".audit";
+    private static final List<String> COMMANDS=List.of("collect","earnings","history","status");
     private final Directory plugin;
     private final NamespacedKey receipt;
     private final Path folder;
@@ -65,14 +65,20 @@ final class Commissions implements Listener {
             Directory.atomic(path,value.getBytes(java.nio.charset.StandardCharsets.UTF_8));
         }catch(IOException ex){error("permission save",ex);}
     }
+    static boolean offlineEligible(Path path, org.bukkit.permissions.PermissionDefault permission, boolean op) throws IOException {
+        // A default cannot account for an explicit denial in the server's permissions manager.
+        return Files.exists(path) && Files.readString(path).equals(permission.name()+":"+op+":true");
+    }
+    String eligibility(UUID id){
+        return !eligible(id)?"ineligible":(policy().shadow()?"simulation only, ":"")+policy().rate()+"% on other players' emerald purchases.";
+    }
     private boolean eligible(UUID id){
         Player online=Bukkit.getPlayer(id);
         if(online!=null)return online.hasPermission(EARN);
         var path=permissionFile(id);
         try{
             boolean op=Bukkit.getOfflinePlayer(id).isOp();
-            if(Files.notExists(path))return policy().permission().getValue(op);
-            return Files.readString(path).equals(policy().permission().name()+":"+op+":true");
+            return offlineEligible(path,policy().permission(),op);
         }catch(IOException ex){error("permission check",ex);return false;}
     }
     @EventHandler public void join(PlayerJoinEvent e){
@@ -260,66 +266,60 @@ final class Commissions implements Listener {
             return found;
         }
     }
-    static boolean command(String[] args){
-        return args.length>0&&(args[0].equalsIgnoreCase("commission")||args[0].equalsIgnoreCase("history")||args.length==1&&COMMANDS.contains(args[0].toLowerCase(Locale.ROOT)));
+    static List<String> actions(CommandSender sender){
+        return actions(sender instanceof Player, sender::hasPermission);
     }
-    static List<String> suggestions(CommandSender sender,String text){
-        if(!sender.hasPermission("tradedirectory.use"))return List.of();
-        return COMMANDS.stream().filter(c->c.startsWith(text.toLowerCase(Locale.ROOT))).toList();
+    static List<String> actions(boolean player, java.util.function.Predicate<String> allowed){
+        var actions=new ArrayList<String>();
+        if(player && allowed.test("tradedirectory.use"))actions.addAll(COMMANDS);
+        if(allowed.test(AUDIT))actions.add("audit");
+        return actions;
     }
     void handle(CommandSender sender,String[] args){
-        if(!sender.hasPermission("tradedirectory.use")&&!sender.hasPermission(ADMIN)){
-            sender.sendMessage("You don't have permission to run this command.");return;
+        var allowed=actions(sender);
+        String action=args.length>1?args[1].toLowerCase(Locale.ROOT):"";
+        if(allowed.isEmpty()){
+            sender.sendMessage("You don't have permission to run this command.");
+            return;
+        }
+        if(!allowed.contains(action)){
+            sender.sendMessage("/bmtrades commission "+String.join(" | ",allowed));
+            return;
         }
         try{
-            if(args[0].equalsIgnoreCase("history")){
-                if(!(sender instanceof Player player)){sender.sendMessage("Use this command in game.");return;}
-                if(args.length>2||args.length==2&&!args[1].matches("[1-9][0-9]?")){
-                    sender.sendMessage("/bmtrades history [page]");return;
-                }
-                boolean preview=policy().shadow();
-                history(player,preview,args.length==2?Integer.parseInt(args[1]):1);
-                return;
-            }
-            if(args.length>1){
-                if(!sender.hasPermission(ADMIN)){sender.sendMessage("Commission admin permission required.");return;}
-                if(args.length==3&&args[1].equalsIgnoreCase("audit")){
-                    UUID owner=UUID.fromString(args[2]);
-                    report(sender,real.read(owner),false);
-                    report(sender,shadow.read(owner),true);
+            if(action.equals("audit")){
+                if(args.length!=3||!args[2].matches("(?i)[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}")){
+                    sender.sendMessage("/bmtrades commission audit <owner-uuid>");
                     return;
                 }
-                if(args.length==2&&args[1].equalsIgnoreCase("revoke")&&sender instanceof Player admin){
-                    var block=admin.getTargetBlockExact(6);
-                    if(block==null){sender.sendMessage("Look at the Home sign.");return;}
-                    var key=Directory.address(block.getWorld().getName(),block.getX(),block.getY(),block.getZ());
-                    var h=plugin.signs.remove(key);
-                    if(h==null){sender.sendMessage("No registered Home at that block.");return;}
-                    if(!plugin.saveSigns()){plugin.signs.put(key,h);throw new IOException("Cannot save Home registry");}
-                    sender.sendMessage("Revoked "+h.home(plugin.radius).label()+". Existing earnings are unchanged.");
-                    plugin.getLogger().info(sender.getName()+" revoked Home "+key);
-                    return;
-                }
-                sender.sendMessage("/bmtrades commission audit <owner-uuid> or /bmtrades commission revoke");
+                UUID owner=UUID.fromString(args[2]);
+                report(sender,real.read(owner),false);
+                report(sender,shadow.read(owner),true);
                 return;
             }
-            if(!(sender instanceof Player player)){sender.sendMessage("Use this command in game.");return;}
+            if(!(sender instanceof Player player))return;
             boolean preview=policy().shadow();
-            if(args[0].equalsIgnoreCase("commission")){
+            if(action.equals("history")){
+                if(args.length>3||args.length==3&&!args[2].matches("[1-9][0-9]?")){
+                    sender.sendMessage("/bmtrades commission history [page]");return;
+                }
+                history(player,preview,args.length==3?Integer.parseInt(args[2]):1);
+                return;
+            }
+            if(args.length!=2){sender.sendMessage("/bmtrades commission "+action);return;}
+            if(action.equals("status")){
                 var h=home(player.getLocation());
                 if(h==null){sender.sendMessage("No registered Home here.");return;}
-                sender.sendMessage(h.home(plugin.radius).label()+": "+(!eligible(h.owner())?"ineligible":
-                    (preview?"simulation only, ":"")+policy().rate()+"% on other players' emerald purchases."));
+                sender.sendMessage(h.home(plugin.radius).label()+": "+eligibility(h.owner()));
                 return;
             }
             var account=(preview?shadow:real).read(player.getUniqueId());
-            switch(args[0].toLowerCase(Locale.ROOT)){
+            switch(action){
                 case "collect" -> {
                     if(preview)sender.sendMessage("Simulation only. No emeralds can be collected.");
                     else collect(player,account);
                 }
                 case "earnings" -> report(sender,account,preview);
-                case "balance" -> sender.sendMessage((preview?"Simulated earnings: ":"Commission balance: ")+display(account.balance())+" emeralds");
             }
         }catch(Exception ex){
             error("command",ex);
@@ -359,11 +359,11 @@ final class Commissions implements Listener {
                 .hoverEvent(text(detail)));
         }
         if(page<count)player.sendMessage(text("Older →",GOLD)
-            .clickEvent(net.kyori.adventure.text.event.ClickEvent.runCommand("/bmtrades history "+(page+1))));
+            .clickEvent(net.kyori.adventure.text.event.ClickEvent.runCommand("/bmtrades commission history "+(page+1))));
     }
     private static void report(CommandSender sender,Account account,boolean preview){
         sender.sendMessage(preview?"Simulated commissions by Home":"Lifetime commissions by Home");
         for(var income:new TreeMap<>(account.homes()).values())sender.sendMessage(income.label()+": "+display(income.total()));
-        sender.sendMessage((preview?"Simulated total: ":"Balance: ")+display(account.balance())+" emeralds");
+        sender.sendMessage((preview?"Simulated balance: ":"Balance: ")+display(account.balance())+" emeralds");
     }
 }

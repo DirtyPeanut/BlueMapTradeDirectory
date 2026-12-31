@@ -4,17 +4,17 @@ main: com.dirtypeanut.tradedirectory.Directory
 api-version: '${api}'
 depend: [BlueMap]
 softdepend: [Shopkeepers, journeymap]
-description: BlueMap TradeDirectory adds searchable player shops and villager trades to BlueMap.
+description: Search villager trades and player shops in chat and in a web directory linked to BlueMap.
 
 commands:
   bmtrades:
     description: Browse or search the trade directory
-    usage: /bmtrades [search terms | status | reload | web | balance | collect | earnings | history [page] | commission]
+    usage: /bmtrades [help | search <term> | buy [item] | sell [item] | browse | list homes | open [term] | commission | status | reload [web]]
 permissions:
   tradedirectory.use:
-    description: Browse and search the trade directory
+    description: Browse trades and use personal commission commands
     default: true
-  tradedirectory.admin:
+  tradedirectory.status:
     description: Check directory status
     default: op
   tradedirectory.reload:
@@ -26,6 +26,6 @@ permissions:
   tradedirectory.commission:
     description: Earn villager commissions at registered Homes
     default: op
-  tradedirectory.commission.admin:
-    description: Check commission totals and revoke a Home registration
+  tradedirectory.commission.audit:
+    description: Audit commission totals
     default: op

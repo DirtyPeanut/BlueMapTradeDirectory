@@ -5,6 +5,7 @@ import java.util.LinkedHashMap;
 
 public final class WaypointSync {
     private boolean pendingBroadcast;
+    private WaypointStore initialized;
     public interface BeforeBroadcast { void run() throws Exception; }
 
     public boolean apply(WaypointStore store, Collection<WaypointStore.Point> desired) throws Exception {
@@ -17,6 +18,7 @@ public final class WaypointSync {
             if (remaining.putIfAbsent(point.key(), point) != null)
                 throw new IllegalArgumentException("Duplicate waypoint key " + point.key());
         }
+        pendingBroadcast |= store.prepareGroups(desired);
         for (var current : store.owned()) {
             var point = remaining.remove(current.point().key());
             if (current.point().equals(point)) continue;
@@ -28,8 +30,11 @@ public final class WaypointSync {
             pendingBroadcast = true;
             store.create(point);
         }
+        pendingBroadcast |= store.pruneGroups();
+        // A restart can leave the store up to date before online players receive defaults.
+        if (pendingBroadcast || (!desired.isEmpty() && initialized != store)) before.run();
+        initialized = desired.isEmpty() ? null : store;
         if (!pendingBroadcast) return false;
-        before.run();
         store.broadcast();
         pendingBroadcast = false;
         return true;

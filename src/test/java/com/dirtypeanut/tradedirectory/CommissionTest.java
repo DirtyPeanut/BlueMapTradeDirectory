@@ -10,6 +10,19 @@ import static org.junit.jupiter.api.Assertions.*;
 import static com.dirtypeanut.tradedirectory.CommissionLedger.*;
 
 class CommissionTest {
+    @org.junit.jupiter.api.Test void offlineEarningsRequireAMatchingGrant(@org.junit.jupiter.api.io.TempDir java.nio.file.Path folder) throws Exception {
+        var path=folder.resolve("owner.txt");
+        assertFalse(Commissions.offlineEligible(path,PermissionDefault.TRUE,true));
+        java.nio.file.Files.writeString(path,"TRUE:true:false");
+        assertFalse(Commissions.offlineEligible(path,PermissionDefault.TRUE,true));
+        java.nio.file.Files.writeString(path,"TRUE:true:true");
+        assertTrue(Commissions.offlineEligible(path,PermissionDefault.TRUE,true));
+        assertFalse(Commissions.offlineEligible(path,PermissionDefault.OP,true));
+        assertFalse(Commissions.offlineEligible(path,PermissionDefault.TRUE,false));
+        java.nio.file.Files.writeString(path,"FALSE:false:true");
+        assertTrue(Commissions.offlineEligible(path,PermissionDefault.FALSE,false));
+    }
+
     private final UUID buyer=UUID.randomUUID(),owner=UUID.randomUUID();
     private final CommissionPolicy rules=new CommissionPolicy(true,false,PermissionDefault.TRUE,5,64,16);
     private final String day="2026-12-29";

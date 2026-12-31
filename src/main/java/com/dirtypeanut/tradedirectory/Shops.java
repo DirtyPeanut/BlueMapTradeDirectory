@@ -20,6 +20,21 @@ final class Shops {
     Item baseCurrency;
     Shops(Directory directory){this.directory=directory;}
     boolean isShopkeeper(Villager v){return ShopkeepersAPI.getShopkeeperRegistry().isShopkeeper(v);}
+    Location visible(org.bukkit.entity.Player player,UUID id,Entry entry) {
+        var shop=ShopkeepersAPI.getShopkeeperRegistry().getShopkeeperByUniqueId(id);
+        if (!(shop instanceof PlayerShopkeeper ownerShop) || !shop.isValid() || shop.isVirtual() || ownerShop.isForHire()
+            || !entry.map().equals(shop.getWorldName()) || entry.x()!=shop.getX() || entry.y()!=shop.getY()
+            || entry.z()!=shop.getZ() || !shop.getShopObject().isActive()) return null;
+        var object=shop.getShopObject();
+        if (object instanceof com.nisovin.shopkeepers.api.shopobjects.entity.EntityShopObject entity)
+            return MerchantLocator.visible(player,entity.getEntity());
+        if (!(object instanceof com.nisovin.shopkeepers.api.shopobjects.block.BlockShopObject block)) return null;
+        var sign=block.getBlock();
+        if (sign==null) return null;
+        var point=sign.getLocation().add(.5,.5,.5);
+        return MerchantLocator.nearby(player,point) && player.hasLineOfSight(point) ? point.add(0,.8,0) : null;
+    }
+
     void collect(Set<String> keys,long now){
         var pricing=price();
         baseCurrency=pricing.base();

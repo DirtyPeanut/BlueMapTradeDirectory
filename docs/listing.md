@@ -6,15 +6,16 @@ BlueMap Trade Directory adds merchant markers to BlueMap and a separate searchab
 
 ### Features
 
-- **Trade directory.** Search by item, enchantment or villager profession. See who buys or sells an item and check availability.
+- **Trade directory.** Search by item, enchantment or villager profession and check availability.
+- **Item Search.** Compare buying and selling prices per item across villagers and player shops.
 - **BlueMap markers.** Open a merchant’s trades from the map or locate the merchant from the directory.
 - **Enchanted books.** Compare levels and prices across merchants.
-- **In-game search.** Get a link to directory search results with `/bmtrades`.
+- **In-game search.** Find buyers and sellers, compare offers and locate nearby merchants with `/bmtrades`.
 - **Market grouping.** Nearby merchants group automatically. Players can name markets with `[Home]` signs.
 - **Villager trade commissions.** Home owners can earn emeralds from local villager trades, review transaction history and collect earnings.
 - **Server customization.** Configure branding, merchant visibility, Home permissions and commissions.
 - **Shopkeepers integration.** List player shops using the currencies configured in Shopkeepers.
-- **JourneyMap integration.** Share Home locations as in-game waypoints.
+- **JourneyMap integration.** Share Home waypoints in the G-Homes group.
 
 ### Requirements
 
@@ -35,6 +36,8 @@ Anyone with directory access can see published names, trades and coordinates.
 - [Report an issue](https://github.com/DirtyPeanut/BlueMapTradeDirectory/issues)
 
 ### Screenshots
+
+![Item Search comparing glass prices, mixed payments and barter](https://raw.githubusercontent.com/DirtyPeanut/BlueMapTradeDirectory/main/docs/images/items.png)
 
 ![Player shop prices and a sold-out saddle](https://raw.githubusercontent.com/DirtyPeanut/BlueMapTradeDirectory/main/docs/images/shops.png)
 
